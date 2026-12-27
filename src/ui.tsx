@@ -38,7 +38,12 @@ const P: Record<string, ReactNode> = {
   search: <><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5l3 3" /></>,
   bolt: <><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z" /></>,
   mirror: <><path d="M8 2v12" /><path d="M5.5 4.5L2.5 8l3 3.5M10.5 4.5l3 3.5-3 3.5" /></>,
-  orbit: <><ellipse cx="8" cy="8" rx="6" ry="3" /><circle cx="8" cy="8" r="1.5" /></>,
+  orbit: <><circle cx="8" cy="8" r="2.2" /><path d="M12.9 4.2c1 1.2-.5 3.6-3.2 5.5s-5.6 2.7-6.6 1.5 .5-3.6 3.2-5.5 5.6-2.7 6.6-1.5z" /></>,
+  angle: <><path d="M2.5 13.5h11M2.5 13.5L10.5 4" /><path d="M8.2 13.5a5.7 5.7 0 00-2-4.4" /><circle cx="11.7" cy="2.9" r="1.2" /></>,
+  mic: <><rect x="6" y="1.8" width="4" height="7.4" rx="2" /><path d="M3.5 7.5a4.5 4.5 0 009 0M8 12v2.2" /></>,
+  bridge: <><rect x="1.8" y="4.5" width="4" height="7" rx="1" /><rect x="10.2" y="4.5" width="4" height="7" rx="1" /><path d="M5.8 8h4.4" /></>,
+  clap: <><rect x="2.2" y="6.5" width="11.6" height="7" rx="1.3" /><path d="M2.3 6.3l10.9-3M5.2 5.5L4.6 3.3M8.8 4.5l-.6-2.2" /></>,
+  copy: <><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 5.5V4A1.5 1.5 0 009 2.5H4A1.5 1.5 0 002.5 4v5A1.5 1.5 0 004 10.5h1.5" /></>,
   stop: <><rect x="4" y="4" width="8" height="8" rx="1.5" /></>,
   nodes: <><rect x="1.5" y="3" width="4.5" height="4" rx="1" /><rect x="10" y="9" width="4.5" height="4" rx="1" /><path d="M6 5h4.75a1.5 1.5 0 011.5 1.5V9" /></>,
   cutout: <><circle cx="4.5" cy="11.5" r="2" /><circle cx="11.5" cy="11.5" r="2" /><path d="M5.9 10L11 2.5M10.1 10L5 2.5" /></>,
@@ -69,13 +74,9 @@ export function Logo({ size = 26 }: { size?: number }) {
 }
 
 // ---------- media that lights the room ----------
-/** Blurred, saturated copy of a piece of media, placed behind a panel so the work tints the chrome around it. */
-export function Spill({ src, video }: { src: string; video?: boolean }) {
-  return (
-    <div className="spill" aria-hidden>
-      {video ? <video src={src} muted loop autoPlay playsInline preload="metadata" /> : <img src={src} alt="" />}
-    </div>
-  );
+/** Blurred, saturated still behind the full-screen viewer. Pages light the whole room instead (src/room.tsx). */
+export function Spill({ src }: { src: string }) {
+  return <div className="spill" aria-hidden><img src={src} alt="" /></div>;
 }
 
 /** A motion preset's rendered clip (public/presets/<id>.mp4). */
@@ -97,6 +98,16 @@ export function useClickAway(ref: React.RefObject<HTMLElement | null>, onAway: (
   }, [ref, onAway, active]);
 }
 
+/** Ref for an open menu: the rail clips what leaves it, so open downward when there is no room above, and slide left at its right edge. */
+export function keepInside(el: HTMLElement | null) {
+  if (!el) return;
+  const rail = el.closest('.rail')?.getBoundingClientRect();
+  if (el.getBoundingClientRect().top < Math.max(0, rail?.top ?? 0)) Object.assign(el.style, { top: 'calc(100% + 8px)', bottom: 'auto' });
+  const edge = Math.min(window.innerWidth, rail?.right ?? Infinity) - 12;
+  const over = el.getBoundingClientRect().right - edge;
+  if (over > 0) el.style.transform = `translateX(${-Math.ceil(over)}px)`;
+}
+
 export interface Opt<T extends string | number> { value: T; label: string; note?: string; disabled?: boolean }
 
 /** Icon + value chip that opens a menu of options. */
@@ -115,7 +126,7 @@ export function ChipMenu<T extends string | number>(props: {
         <span>{cur?.label ?? String(props.value)}</span>
       </button>
       {open && (
-        <div className={`popover ${props.dir ?? 'up'}`} style={props.dir === 'down' ? undefined : { left: 0 }}>
+        <div ref={keepInside} className={`popover ${props.dir ?? 'up'}`} style={props.dir === 'down' ? undefined : { left: 0 }}>
           {props.title && <div className="pop-title label">{props.title}</div>}
           {props.options.map((o) => (
             <button key={String(o.value)} type="button" disabled={o.disabled}
@@ -303,34 +314,36 @@ export function aspectOf(t: Take): string {
   return s.width && s.height ? `${s.width} / ${s.height}` : '16 / 9';
 }
 
-export function MediaCard({ take, onOpen, actions, pendingLabel, tag }: { take: Take; onOpen?: () => void; actions?: ReactNode; pendingLabel?: string; tag?: string }) {
+/** A take still rendering or waiting. The only card that listens to the live feed. */
+function PendingCard({ take, pendingLabel }: { take: Take; pendingLabel?: string }) {
   const progress = useStore((s) => (take.prompt_id ? s.progress[take.prompt_id] : undefined));
   const started = useStore((st) => !!take.prompt_id && !!st.started[take.prompt_id]);
-  const preview = useStore((s) => s.preview);
-  const status = useStore((s) => s.status);
+  const preview = useStore((s) => (s.preview && s.preview.promptId === take.prompt_id ? s.preview.url : null));
+  // running once the engine says so (or its steps arrive); a first-in-line take only counts as
+  // running when nothing else is ahead of it in the engine's queue (another app may be using it)
+  const first = useStore((s) => s.status?.active?.[0]?.id === take.id);
+  const foreign = useStore((s) => (s.status?.queueRemaining ?? 0) > (s.status?.active?.length ?? 0));
+  const running = started || !!progress || (first && !foreign);
+  const pct = progress ? Math.round((progress.value / Math.max(1, progress.max)) * 100) : 0;
+  return (
+    <div className="card pending" style={{ ['--ar' as any]: aspectOf(take) }}>
+      {running && preview && <img src={preview} alt="" style={{ opacity: 0.85, filter: 'saturate(.9)' }} />}
+      <div className="status">
+        <div>
+          <div className="label" style={{ color: 'var(--accent)' }}>{running ? (progress?.max && progress.max !== 100 ? `Step ${progress.value}/${progress.max}` : 'Rendering') : first ? 'Waiting for the engine' : pendingLabel ?? 'Queued'}</div>
+        </div>
+      </div>
+      <div className="progress"><i style={{ width: `${running ? pct : 0}%` }} /></div>
+    </div>
+  );
+}
+
+export function MediaCard({ take, onOpen, actions, pendingLabel, tag }: { take: Take; onOpen?: () => void; actions?: ReactNode; pendingLabel?: string; tag?: string }) {
   const vref = useRef<HTMLVideoElement>(null);
   const s = settingsOf(take);
   const style = { ['--ar' as any]: aspectOf(take) };
 
-  if (isActive(take)) {
-    // running once the engine says so (or its steps arrive); a first-in-line take only counts as
-    // running when nothing else is ahead of it in the engine's queue (another app may be using it)
-    const first = status?.active?.[0]?.id === take.id;
-    const foreign = (status?.queueRemaining ?? 0) > (status?.active?.length ?? 0);
-    const running = started || !!progress || (first && !foreign);
-    const pct = progress ? Math.round((progress.value / Math.max(1, progress.max)) * 100) : 0;
-    return (
-      <div className="card pending" style={style}>
-        {running && preview && preview.promptId === take.prompt_id && <img src={preview.url} alt="" style={{ opacity: 0.85, filter: 'saturate(.9)' }} />}
-        <div className="status">
-          <div>
-            <div className="label" style={{ color: 'var(--accent)' }}>{running ? (progress?.max && progress.max !== 100 ? `Step ${progress.value}/${progress.max}` : 'Rendering') : first ? 'Waiting for the engine' : pendingLabel ?? 'Queued'}</div>
-          </div>
-        </div>
-        <div className="progress"><i style={{ width: `${running ? pct : 0}%` }} /></div>
-      </div>
-    );
-  }
+  if (isActive(take)) return <PendingCard take={take} pendingLabel={pendingLabel} />;
   if (take.status !== 'done' || !take.output_path) {
     return (
       <div className="card failed" style={style} title={take.error ?? ''}>

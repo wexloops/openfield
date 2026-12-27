@@ -196,10 +196,12 @@ export default function CutoutPage() {
           {video && <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Sound <Switch on={audio} onChange={setAudio} label="sound" /></span>}
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !src} onClick={() => void go()}>
-          <span>{busy ?? 'Remove background'}</span>
-          <span className="cost">{est ? fmtSeconds(est) : video && mode !== 'matte' ? 'BiRefNet + SAM 3.1' : 'BiRefNet'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !src} onClick={() => void go()}>
+            <span>{busy ?? 'Remove background'}</span>
+            <span className="cost">{est ? fmtSeconds(est) : video && mode !== 'matte' ? 'BiRefNet + SAM 3.1' : 'BiRefNet'}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

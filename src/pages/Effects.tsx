@@ -9,7 +9,8 @@ import { artFor } from '../catalog';
 import { EFFECTS, effectById, effectPrompt, effectSize, type EffectDef } from '../effects';
 import { linkProps, setParams, useRoute } from '../router';
 import { inFeed, isImage, isModel, settingsOf, takeHandoff, toast, useStore } from '../store';
-import { ChipMenu, Icon, MediaCard, Spill, Stepper, Switch, TierChip, fmtSeconds, useEstimate, useTierChoice } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Icon, MediaCard, Stepper, Switch, TierChip, fmtSeconds, useEstimate, useTierChoice } from '../ui';
 import Viewer, { recreate, remove } from '../Viewer';
 import { DropWell, probeClip } from './Mirror';
 import { usePageDrop } from '../drop';
@@ -151,7 +152,7 @@ export default function EffectsPage() {
   return (
     <div className="rail-layout" style={{ gridTemplateColumns: '360px 1fr' }}>
       <aside className="rail">
-        <Spill src={effectClip(fx.id)} video key={fx.id} />
+        <RoomLight src={effectClip(fx.id)} video key={fx.id} />
         <button type="button" className="preset-hero" onClick={() => setParams({ tab: 'effects' })}>
           <EffectArt fx={fx} />
           <div className="txt">
@@ -216,10 +217,12 @@ export default function EffectsPage() {
           {fx.loopable && <span className="chip" style={{ gap: 10 }}><Icon name="loop" size={14} />Loop <Switch on={loop} onChange={setLoop} label="loop" /></span>}
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !input || !installed} onClick={() => void go()}>
-          <span>{busy ?? `Apply ${fx.name}`}</span>
-          <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !input || !installed} onClick={() => void go()}>
+            <span>{busy ?? `Apply ${fx.name}`}</span>
+            <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

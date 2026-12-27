@@ -43,7 +43,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.186.1",
-    "ws": "^8.18.0",
+    "ws": "^8.23.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -56,17 +56,17 @@
     "concurrently": "^9.1.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vite": "^6.4.5"
+    "vite": "^6.4.6"
   },
   "overrides": {
-    "glob": "14.0.3",
-    "minimatch": "11.0.3"
+    "glob": "14.0.6",
+    "minimatch": "11.0.10"
   },
   "description": "OpenField: an open-source, local-first creative suite (video, image, director, loops) on ComfyUI and the Comfy SDK.",
   "license": "MIT",
   "allowScripts": {
     "better-sqlite3@11.10.0": true,
-    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
     "esbuild@0.25.12": true
   }
 }

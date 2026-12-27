@@ -11,7 +11,8 @@ import { OBJECT_DETAIL } from '../catalog';
 import { setParams, useRoute } from '../router';
 import { SourceSlot, loadFile, useTakeParam, type Source } from '../SourcePick';
 import { inFeed, isModel, settingsOf, toast, useStore } from '../store';
-import { Icon, MediaCard, Spill, Stepper, Switch, fmtSeconds, presetClip, useEstimate } from '../ui';
+import { RoomLight } from '../room';
+import { Icon, MediaCard, Stepper, Switch, fmtSeconds, presetClip, useEstimate } from '../ui';
 import Viewer, { recreate, remove } from '../Viewer';
 import { usePageDrop } from '../drop';
 import type { ModelLook } from '../ModelView';
@@ -91,7 +92,7 @@ export default function ObjectPage() {
   return (
     <div className="rail-layout" style={{ gridTemplateColumns: '372px 1fr' }}>
       <aside className="rail">
-        <Spill src={presetClip('turntable')} video />
+        <RoomLight src={presetClip('turntable')} video />
         <div className="display" style={{ fontSize: 26 }}>Object</div>
         <div className="dim" style={{ fontSize: 12.5, marginTop: -4 }}>One still becomes a textured 3D model you can turn, download as GLB and drop into a scene. TRELLIS.2, on your GPU.</div>
 
@@ -144,10 +145,12 @@ export default function ObjectPage() {
           <span className="dim" style={{ fontSize: 12 }}>Each take uses a new seed.</span>
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !source} onClick={() => void go()}>
-          <span>{busy ?? (count > 1 ? `Make 3D · ${count}` : 'Make 3D')}</span>
-          <span className="cost">{est ? fmtSeconds(est * count) : 'TRELLIS.2'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !source} onClick={() => void go()}>
+            <span>{busy ?? (count > 1 ? `Make 3D · ${count}` : 'Make 3D')}</span>
+            <span className="cost">{est ? fmtSeconds(est * count) : 'TRELLIS.2'}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

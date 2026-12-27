@@ -1,24 +1,42 @@
 /** Explore (home), Apps gallery, Library, and the "coming" placeholder. */
 import { useState } from 'react';
-import { mediaUrl, posterUrl } from '../api';
+import type { Take } from '../api';
 import { APPS, APP_CATS, RECIPES, badgeLabel, presetById, recipeUrl, type AppDef } from '../catalog';
 import { linkProps, setParams, useRoute } from '../router';
-import { isImage, isModel, useStore, inFeed } from '../store';
-import { Clip, Icon, MediaCard, Spill, presetClip } from '../ui';
+import { isImage, isModel, settingsOf, useStore, inFeed } from '../store';
+import { RoomLight } from '../room';
+import { Clip, Icon, MediaCard, presetClip } from '../ui';
 import Viewer, { animate, recreate, remove } from '../Viewer';
+
+function SearchField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <label className="search-field">
+      <Icon name="search" size={14} />
+      <input type="search" className="field" placeholder={placeholder} aria-label={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
 
 /** Cover art for an app: a curated rendered clip, so a fresh install never shows an empty card. */
 function AppArt({ app }: { app: AppDef }) {
   return <Clip src={app.clip ?? presetClip(app.cover)} />;
 }
 
+/** The toolbox by stage of the work; Create and Finish share a column so the three come out even. */
+const TOOL_COLUMNS: AppDef['cat'][][] = [['create', 'finish'], ['direct'], ['transform']];
+
 export function Explore() {
   const hero = ['stage', 'director', 'mirror', 'effects', 'video'].map((id) => APPS.find((a) => a.id === id)!);
   const recent = useStore((s) => s.takes.filter((t) => inFeed(t) && t.status === 'done').slice(0, 8));
   const [viewing, setViewing] = useState<number | null>(null);
+  const step = (dir: 1 | -1) => {
+    const i = recent.findIndex((t) => t.id === viewing);
+    const n = recent[(i + dir + recent.length) % recent.length];
+    if (n) setViewing(n.id);
+  };
   return (
     <div className="page-scroll" style={{ position: 'relative' }}>
-      <div className="explore-glow"><Spill src={hero[0].clip ?? presetClip(hero[0].cover)} video /></div>
+      <RoomLight src={hero[0].clip ?? presetClip(hero[0].cover)} video />
       <div className="page-pad">
         <div className="carousel">
           {hero.map((a) => (
@@ -34,15 +52,21 @@ export function Explore() {
         </div>
 
         <div className="section-head"><h2 className="display">Tools</h2><a className="dim" {...linkProps('/apps')}>All apps <Icon name="chev" size={12} /></a></div>
-        <div className="tiles">
-          {APPS.map((a) => (
-            <a key={a.id} className="tile" {...linkProps(a.route)}>
-              <span className="ico"><Icon name={a.icon} /></span>
-              <span>
-                <b>{a.name}</b> {a.badge && <span className="badge" style={{ marginLeft: 6 }}>{badgeLabel(a.badge)}</span>}
-                <div className="dim" style={{ fontSize: 12.5, marginTop: 3 }}>{a.blurb}</div>
-              </span>
-            </a>
+        <div className="toolbox">
+          {TOOL_COLUMNS.map((cats) => (
+            <div key={cats[0]}>
+              {cats.map((c) => (
+                <section key={c} className="tool-group">
+                  <h3 className="label">{APP_CATS.find((x) => x.id === c)!.label}</h3>
+                  {APPS.filter((a) => a.cat === c).map((a) => (
+                    <a key={a.id} className="tool-row" {...linkProps(a.route)}>
+                      <span className="ico"><Icon name={a.icon} /></span>
+                      <span><b>{a.name}</b><span className="dim">{a.blurb}</span></span>
+                    </a>
+                  ))}
+                </section>
+              ))}
+            </div>
           ))}
         </div>
 
@@ -71,7 +95,7 @@ export function Explore() {
           <div className="tile"><span className="ico"><Icon name="grid" /></span><span><b>Fork every app</b><div className="dim" style={{ fontSize: 12.5, marginTop: 3 }}>Each app is a plain ComfyUI workflow plus a screen. Change either.</div></span></div>
         </div>
       </div>
-      {viewing !== null && <Viewer takeId={viewing} onClose={() => setViewing(null)} onStep={() => {}} />}
+      {viewing !== null && <Viewer takeId={viewing} onClose={() => setViewing(null)} onStep={step} />}
     </div>
   );
 }
@@ -87,10 +111,7 @@ export function Apps() {
         <h1 className="display" style={{ fontSize: 'clamp(48px,6vw,88px)', margin: '8px 0 0' }}>Every tool. <span className="hl">Open.</span></h1>
         <p className="dim" style={{ marginTop: 10 }}>Each app is a ComfyUI workflow with a screen on top. All of them run on open weights.</p>
         <div className="picker-top" style={{ margin: '22px 0 18px' }}>
-          <div style={{ position: 'relative' }}>
-            <input className="field" style={{ width: 240, padding: '8px 10px 8px 30px' }} placeholder="Search apps" value={q} onChange={(e) => setQ(e.target.value)} />
-            <span style={{ position: 'absolute', left: 10, top: 10, color: 'var(--mute)' }}><Icon name="search" size={14} /></span>
-          </div>
+          <SearchField value={q} onChange={setQ} placeholder="Search apps" />
           {APP_CATS.map((c) => <button key={c.id} type="button" className={`pill ${cat === c.id ? 'active' : ''}`} onClick={() => setParams({ cat: c.id === 'all' ? null : c.id })}>{c.label}</button>)}
         </div>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
@@ -113,12 +134,23 @@ export function Apps() {
   );
 }
 
+/** Every word appears in the prompt, the file name, the app or the model. */
+function matches(t: Take, words: string[]): boolean {
+  const s = settingsOf(t);
+  const text = [s.userPrompt, s.prompt, t.shot_name, s.app, s.model, s.videoModel, s.preset, s.styleName, s.effect, (t.output_path ?? '').split(/[\\/]/).pop()]
+    .filter(Boolean).join(' ').toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
 export function Library() {
   const { params } = useRoute();
   const filter = params.get('filter') || 'all';
+  const q = params.get('q') ?? '';
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const all = useStore((s) => s.takes.filter(inFeed));
   const takes = all.filter((t) =>
-    filter === 'image' ? isImage(t) : filter === 'video' ? !isImage(t) && !isModel(t) : filter === '3d' ? isModel(t) : filter === 'favorites' ? !!t.starred : true);
+    filter === 'image' ? isImage(t) : filter === 'video' ? !isImage(t) && !isModel(t) : filter === '3d' ? isModel(t) : filter === 'favorites' ? !!t.starred : true)
+    .filter((t) => !words.length || matches(t, words));
   const done = takes.filter((t) => t.status === 'done');
   const [viewing, setViewing] = useState<number | null>(null);
   const step = (dir: 1 | -1) => {
@@ -136,9 +168,15 @@ export function Library() {
               {f === '3d' ? '3D' : f[0].toUpperCase() + f.slice(1)}
             </button>
           ))}
-          <span className="dim" style={{ marginLeft: 'auto' }}>{done.length} assets · saved to your output folder</span>
+          <SearchField value={q} onChange={(v) => setParams({ q: v || null })} placeholder="Search prompts" />
+          <span className="dim" style={{ marginLeft: 'auto' }}>{done.length} {done.length === 1 ? 'take' : 'takes'} · saved to your output folder</span>
         </div>
-        {takes.length === 0 ? <div className="empty">Nothing here yet. Everything you make is saved here automatically.</div> : (
+        {takes.length === 0 ? (
+          <div className="empty">
+            {all.length === 0 ? <div>Nothing here yet. Everything you make is saved here automatically.<br /><a className="btn" style={{ marginTop: 16 }} {...linkProps('/image')}>Make an image</a></div>
+              : <div>No takes match{q ? <> "{q}"</> : ' this filter'}.<br /><button type="button" className="btn" style={{ marginTop: 16 }} onClick={() => setParams({ q: null, filter: null })}>Show everything</button></div>}
+          </div>
+        ) : (
           <div className="grid dense">
             {takes.map((t) => (
               <MediaCard key={t.id} take={t} onOpen={() => setViewing(t.id)} actions={<>

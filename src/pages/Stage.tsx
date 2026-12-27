@@ -641,10 +641,12 @@ export default function StagePage() {
           <Stepper value={count} min={1} max={4} onChange={setCount} fmt={(v) => `${v}/4`} />
           <span className="dim" style={{ fontSize: 12 }}>{size.w}x{size.h} · {frames} frames at 24 fps</span>
         </div>
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy} onClick={() => void go()}>
-          <span>{busy ?? (look ? 'Render shot' : 'Make the look, then render')}</span>
-          <span className="cost">{res}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy} onClick={() => void go()}>
+            <span>{busy ?? (look ? 'Render shot' : 'Make the look, then render')}</span>
+            <span className="cost">{res}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

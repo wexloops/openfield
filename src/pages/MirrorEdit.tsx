@@ -91,10 +91,12 @@ export function RestyleControls({ clip }: { clip: MirrorClip | null }) {
         <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Sound <Switch on={audio} onChange={setAudio} label="sound" /></span>
       </div>
 
-      <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !clip || !look} onClick={() => void go()}>
-        <span>{busy ?? 'Restyle it'}</span>
-        <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · Qwen-Image-Edit + LTX-2.5'}</span>
-      </button>
+      <div className="rail-foot">
+        <button type="button" className="generate" disabled={!!busy || !clip || !look} onClick={() => void go()}>
+          <span>{busy ?? 'Restyle it'}</span>
+          <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · Qwen-Image-Edit + LTX-2.5'}</span>
+        </button>
+      </div>
     </>
   );
 }
@@ -181,10 +183,12 @@ export function SwapControls({ clip }: { clip: MirrorClip | null }) {
         <Stepper value={count} min={1} max={4} onChange={setCount} fmt={(v) => `${v}/4`} />
       </div>
 
-      <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !clip || !target.trim() || (!replacement.trim() && !reference)} onClick={() => void go()}>
-        <span>{busy ?? 'Swap it'}</span>
-        <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · SAM 3.1 + LTX-2.5 inpaint'}</span>
-      </button>
+      <div className="rail-foot">
+        <button type="button" className="generate" disabled={!!busy || !clip || !target.trim() || (!replacement.trim() && !reference)} onClick={() => void go()}>
+          <span>{busy ?? 'Swap it'}</span>
+          <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · SAM 3.1 + LTX-2.5 inpaint'}</span>
+        </button>
+      </div>
     </>
   );
 }

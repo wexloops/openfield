@@ -148,10 +148,12 @@ export default function SpeakPage() {
           <Stepper value={count} min={1} max={4} onChange={setCount} fmt={(v) => `${v}/4`} />
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !ready} onClick={() => void go()}>
-          <span>{busy ?? (speak ? 'Speak' : 'Add sound')}</span>
-          <span className="cost">{speak ? `${size.w}x${size.h}${est ? ` · ${fmtSeconds(est * count)}` : ''}` : est ? fmtSeconds(est * count) : 'LTX-2.5 audio + video'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !ready} onClick={() => void go()}>
+            <span>{busy ?? (speak ? 'Speak' : 'Add sound')}</span>
+            <span className="cost">{speak ? `${size.w}x${size.h}${est ? ` · ${fmtSeconds(est * count)}` : ''}` : est ? fmtSeconds(est * count) : 'LTX-2.5 audio + video'}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

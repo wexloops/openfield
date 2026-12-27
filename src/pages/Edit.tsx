@@ -9,7 +9,8 @@ import { api, inputUrl, mediaUrl, takeAsInput, uploadFile, type Take } from '../
 import { EDIT_APPS, EXPAND_ASPECTS, RELIGHT_DIRECTIONS, IMAGE_QUALITY, editAppById, editVariants, type EditMode } from '../catalog';
 import { navigate, setParams, useRoute } from '../router';
 import { inFeed, setHandoff, settingsOf, toast, useStore } from '../store';
-import { ChipMenu, Clip, Icon, MediaCard, Spill, Stepper, fmtSeconds, presetClip, useEstimate } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Clip, Icon, MediaCard, Stepper, fmtSeconds, presetClip, useEstimate } from '../ui';
 import Viewer, { animate, recreate, remove } from '../Viewer';
 import { useDropZone, usePageDrop } from '../drop';
 import { DropWell } from './Mirror';
@@ -160,7 +161,7 @@ export default function EditPage() {
   return (
     <div className="rail-layout" style={{ gridTemplateColumns: '372px 1fr' }}>
       <aside className="rail">
-        <Spill src={presetClip(app.cover)} video />
+        <RoomLight src={presetClip(app.cover)} video />
         <div className="display" style={{ fontSize: 26 }}>{app.name}</div>
         <div className="edit-apps">
           {EDIT_APPS.map((a) => (
@@ -262,10 +263,12 @@ export default function EditPage() {
           {many && <Stepper value={count} min={1} max={4} onChange={setCount} fmt={(v) => `${v}/4`} />}
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !source || !planned} onClick={() => void go()}>
-          <span>{busy ?? (planned > 1 ? `${app.id === 'free' ? 'Edit' : app.name} · ${planned}` : app.id === 'free' ? 'Edit' : app.name)}</span>
-          <span className="cost">{est ? fmtSeconds(est * Math.max(1, planned)) : 'Qwen-Image-Edit'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !source || !planned} onClick={() => void go()}>
+            <span>{busy ?? (planned > 1 ? `${app.id === 'free' ? 'Edit' : app.name} · ${planned}` : app.id === 'free' ? 'Edit' : app.name)}</span>
+            <span className="cost">{est ? fmtSeconds(est * Math.max(1, planned)) : 'Qwen-Image-Edit'}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

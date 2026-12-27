@@ -3,7 +3,7 @@
  * progress and the latest preview frame. One socket feeds it; components
  * subscribe with useStore(selector).
  */
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { api, connectLive, type PhoneEvent, type Status, type Take } from './api';
 
 export interface Live {
@@ -25,11 +25,25 @@ function set(patch: Partial<Live>) {
 }
 
 const subscribe = (l: () => void) => (listeners.add(l), () => { listeners.delete(l); });
-const snap = () => state;
 
-/** Subscribe to the whole state (a stable snapshot) and derive with `sel`. */
+/** Same value, or a list holding the same items in the same order. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+}
+
+/**
+ * Derive a value with `sel` and re-render only when that value changes. Render
+ * progress and previews arrive many times a second; without this every card on
+ * the page redraws for each one.
+ */
 export function useStore<T>(sel: (s: Live) => T): T {
-  return sel(useSyncExternalStore(subscribe, snap));
+  const last = useRef<{ v: T } | null>(null);
+  return useSyncExternalStore(subscribe, () => {
+    const v = sel(state);
+    if (!last.current || !same(last.current.v, v)) last.current = { v };
+    return last.current.v;
+  });
 }
 export const getState = () => state;
 
@@ -50,7 +64,9 @@ export async function refreshTakes() {
 
 export async function refreshStatus() {
   try {
-    set({ status: await api.status() });
+    const next = await api.status();
+    // polled every few seconds and usually unchanged: keep the object so nothing re-renders
+    if (JSON.stringify(next) !== JSON.stringify(state.status)) set({ status: next });
   } catch {
     set({ status: { up: false, active: [] } });
   }

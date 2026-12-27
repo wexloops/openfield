@@ -15,7 +15,8 @@ import {
 } from '../catalog';
 import { setParams, useRoute } from '../router';
 import { isActive, isImage, settingsOf, toast, useStore, inFeed } from '../store';
-import { ChipMenu, Icon, MediaCard, useClickAway, Stepper, Switch, fmtSeconds, useEstimate, Spill, presetClip, TierChip, useTierChoice } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Icon, MediaCard, useClickAway, Stepper, Switch, fmtSeconds, useEstimate, presetClip, TierChip, useTierChoice } from '../ui';
 import Viewer, { recreate, remove } from '../Viewer';
 import { MentionBox } from '../Mention';
 import { useCast } from '../castStore';
@@ -305,10 +306,12 @@ export default function DirectorPage() {
             <button type="button" className="btn" disabled={!!planning || !scene.trim()} onClick={() => void plan()}>
               <Icon name="sparkle" size={14} />{planning ? 'Planning the shots...' : shots.length ? 'Plan again' : 'Plan shots'}
             </button>
-            <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={busy || !canGo} onClick={() => void shootAll()}>
-              <span>{busy ? 'Queuing...' : toShoot.length === shots.length ? 'Shoot all' : toShoot.length ? `Shoot ${toShoot.length} and cut` : 'Cut again'}</span>
-              <span className="cost">{size.w}x{size.h}{sceneEst ? ` · ${fmtSeconds(sceneEst)}` : ''}</span>
-            </button>
+            <div className="rail-foot">
+              <button type="button" className="generate" disabled={busy || !canGo} onClick={() => void shootAll()}>
+                <span>{busy ? 'Queuing...' : toShoot.length === shots.length ? 'Shoot all' : toShoot.length ? `Shoot ${toShoot.length} and cut` : 'Cut again'}</span>
+                <span className="cost">{size.w}x{size.h}{sceneEst ? ` · ${fmtSeconds(sceneEst)}` : ''}</span>
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -321,10 +324,12 @@ export default function DirectorPage() {
               <Stepper value={count} min={1} max={4} onChange={setCount} fmt={(v) => `${v}/4`} />
               {mode === 'video' && <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Sound <Switch on={audio && ramp === 'linear'} onChange={setAudio} label="sound" /></span>}
             </div>
-            <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={busy || !canGo} onClick={() => void go()}>
-              <span>{busy ? 'Queuing...' : mode === 'image' ? 'Make frames' : 'Shoot'}</span>
-              <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
-            </button>
+            <div className="rail-foot">
+              <button type="button" className="generate" disabled={busy || !canGo} onClick={() => void go()}>
+                <span>{busy ? 'Queuing...' : mode === 'image' ? 'Make frames' : 'Shoot'}</span>
+                <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ''}</span>
+              </button>
+            </div>
           </>
         )}
       </aside>
@@ -339,7 +344,7 @@ export default function DirectorPage() {
           {takes.length === 0 ? (
             mode === 'scene' ? (shots.length === 0 && !planning && (
               <div className="hero-empty">
-                <div className="explore-glow" style={{ top: -140, left: -20, right: -20 }}><Spill src={presetClip('crane-up')} video /></div>
+                <RoomLight src={presetClip('crane-up')} video />
                 <div className="label" style={{ marginBottom: 14, position: 'relative' }}>One scene, a shot list, one cut</div>
                 <div className="display" style={{ fontSize: 'clamp(34px,4.6vw,60px)' }}>Cover the scene <span className="hl">in shots</span></div>
                 <div className="steps3">
@@ -350,7 +355,7 @@ export default function DirectorPage() {
               </div>
             )) : (
               <div className="hero-empty">
-                <div className="explore-glow" style={{ top: -140, left: -20, right: -20 }}><Spill src={presetClip('dolly-zoom')} video /></div>
+                <RoomLight src={presetClip('dolly-zoom')} video />
                 <div className="label" style={{ marginBottom: 14, position: 'relative' }}>Frame first, then shoot</div>
                 <div className="display" style={{ fontSize: 'clamp(34px,4.6vw,60px)' }}>Direct it <span className="hl">like a set</span></div>
                 <div className="steps3">

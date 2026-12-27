@@ -9,7 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import { downloadUrl, inputUrl, mediaUrl, posterUrl, uploadFile, type Take } from '../api';
 import { setParams, useRoute } from '../router';
 import { inFeed, isImage, isModel, settingsOf, toast, useStore } from '../store';
-import { ChipMenu, Icon, MediaCard, Spill, Switch, fmtSeconds, useEstimate } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Icon, MediaCard, Switch, fmtSeconds, useEstimate } from '../ui';
 import { recreate, remove } from '../Viewer';
 import { DropWell } from './Mirror';
 import { useDropZone, usePageDrop } from '../drop';
@@ -160,7 +161,7 @@ export default function UpscalePage() {
   return (
     <div className="rail-layout" style={{ gridTemplateColumns: '360px 1fr' }}>
       <aside className="rail">
-        {source && <Spill src={source.take ? posterUrl(source.take) : source.url} video={!source.take && video} key={source.url} />}
+        {source && <RoomLight src={source.take ? posterUrl(source.take) : source.url} video={!source.take && video} key={source.url} />}
         <div className="display" style={{ fontSize: 26 }}>Upscale</div>
 
         <div className="rail-section">
@@ -246,10 +247,12 @@ export default function UpscalePage() {
         {blocked && <div className="dim" style={{ fontSize: 12.5, color: 'var(--accent-hi)' }}>{blocked}</div>}
         {mode === 'sharpen' && sharpModel === 'ultrasharp' && <div className="label" style={{ textTransform: 'none', letterSpacing: 0 }}>{SHARPEN_MODELS[1].warn}</div>}
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !source || !!blocked} onClick={() => void go()}>
-          <span>{busy ?? modeDef.label}</span>
-          <span className="cost">{est ? fmtSeconds(est) : engine}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !source || !!blocked} onClick={() => void go()}>
+            <span>{busy ?? modeDef.label}</span>
+            <span className="cost">{est ? fmtSeconds(est) : engine}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

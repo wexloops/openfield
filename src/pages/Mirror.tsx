@@ -196,10 +196,12 @@ export default function MirrorPage() {
           <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Sound <Switch on={audio} onChange={setAudio} label="sound" /></span>
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !clip || !prompt.trim()} onClick={() => void go()}>
-          <span>{busy ?? 'Mirror it'}</span>
-          <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · LTX-2.5 + IC-LoRA'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !clip || !prompt.trim()} onClick={() => void go()}>
+            <span>{busy ?? 'Mirror it'}</span>
+            <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · LTX-2.5 + IC-LoRA'}</span>
+          </button>
+        </div>
         </>}
       </aside>
 

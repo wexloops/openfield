@@ -1,10 +1,12 @@
 /** OpenField shell: top bar + routed page. */
 import { lazy, Suspense, useEffect } from 'react';
-import { APPS, badgeLabel } from './catalog';
+import { APPS } from './catalog';
 import { linkProps, useRoute } from './router';
 import { startLive, useStore } from './store';
 import { useGlobalDrop } from './drop';
-import { GpuChip, JudgeBanner, Logo, Toast } from './ui';
+import { GpuChip, Icon, JudgeBanner, Logo, Toast } from './ui';
+import { Palette, openPalette } from './Palette';
+import { Room } from './room';
 import VideoPage from './pages/Video';
 import ImagePage from './pages/Image';
 import DirectorPage from './pages/Director';
@@ -32,6 +34,8 @@ const SECTIONS = [
   { to: '/library', label: 'Library' },
 ];
 const APP_LINKS = APPS.filter((a) => ['director', 'stage', 'loop', 'mirror', 'reshoot', 'upscale'].includes(a.id));
+
+const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '\u2318' : 'Ctrl';
 
 export default function App() {
   const { path, params } = useRoute();
@@ -77,6 +81,7 @@ export default function App() {
 
   return (
     <div className={`app ${judge ? 'has-judge' : ''}`}>
+      <Room />
       <header className="topbar">
         <a className="brand" {...linkProps('/')}><Logo /><span className="brand-word">OpenField</span></a>
         <nav className="nav">
@@ -84,12 +89,15 @@ export default function App() {
           <span className="nav-sep" />
           {APP_LINKS.map((a) => (
             <a key={a.id} className={`nav-link ${isActive(a.route) ? 'active' : ''}`} {...linkProps(a.route)}>
-              {a.name}{a.badge === 'new' && <span className="badge">{badgeLabel(a.badge)}</span>}
+              {a.name}
             </a>
           ))}
           <a className={`nav-link nav-setup ${isActive('/setup') ? 'active' : ''}`} {...linkProps('/setup')}>Setup</a>
         </nav>
         <div className="topbar-right">
+          <button type="button" className="go-to" onClick={openPalette} aria-label="Go to a tool" title="Go to a tool, preset or recipe">
+            <Icon name="search" size={14} /><span>Go to</span><kbd>{MOD} K</kbd>
+          </button>
           <a className="nav-link" {...linkProps('/setup')} title="Models and setup">Setup</a>
           <GpuChip />
         </div>
@@ -97,6 +105,7 @@ export default function App() {
       <JudgeBanner />
       <main className="main"><Suspense fallback={null}>{page}</Suspense></main>
       {drop.dragging && drop.label && <div className="drop-veil" aria-hidden><span>{drop.label}</span></div>}
+      <Palette />
       <Toast />
     </div>
   );

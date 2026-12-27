@@ -4,6 +4,14 @@
 
 Everything added since the first build (0.1.0). Measurements and implementation notes follow under "Details".
 
+- **New look**: the app sits in the light of the picture on the page, behind translucent glass panels; a calmer top bar; Explore groups the tools under Create, Direct and Transform; clearer icons and higher text contrast.
+- **Go to (Ctrl+K, Cmd+K)**: jump to any tool, page, recipe, effect or motion preset, or search the Library, from anywhere.
+- **Library search** by prompt, file name, app or model.
+- **Generate stays in reach**: the button sticks to the bottom of the controls on every page, on phones too.
+- **Setup** shows the engine, the Comfy API and the GPU at a glance, starts the engine, and copies the terminal commands.
+- **Less work while rendering**: only the card that is rendering redraws on progress. With 96 takes in the Library, five seconds of progress events went from 921 ms to 32 ms of main-thread time.
+- **Fixes**: menus in the control rail no longer get cut off at its edges (the size menu on Stage opened off screen); arrow keys step through recent takes on Explore; Stage scrolls like the other pages on a phone.
+- **Security updates**: vite, ws, glob, minimatch and others; `npm audit` reports 0 known vulnerabilities (8 before).
 - **Stage**: block a shot in 3D (boxes, figures, walls, .glb models, a camera path and a lens) and render it with the LTX-2.5 Layout-to-Render IC-LoRA. Look frames come from Z-Image Turbo on the depth pass. Object takes place into the set as props. MCP `stage_render`.
 - **Object**: one still to a textured GLB on TRELLIS.2, with a turntable, a three.js viewer, Make 3D on any still and a 3D library filter. MCP `make_3d`.
 - **Director**: genres, an era scrubber from 1960 to 2020 graded on the output, and speed ramps.

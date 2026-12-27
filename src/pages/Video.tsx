@@ -8,7 +8,8 @@ import { availableH3Turbo, secondsToFrames } from '../presets';
 import { setParams, useRoute } from '../router';
 import { isImage, isModel, takeHandoff, toast, useStore, type Ref, inFeed } from '../store';
 import { useDropZone, usePageDrop } from '../drop';
-import { ChipMenu, Clip, Icon, MediaCard, Spill, Stepper, Switch, TierChip, fmtSeconds, presetClip, useEstimate, useTierChoice } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Clip, Icon, MediaCard, Stepper, Switch, TierChip, fmtSeconds, presetClip, useEstimate, useTierChoice } from '../ui';
 import Viewer, { animate, recreate, remove } from '../Viewer';
 import { MentionBox, useMentioned } from '../Mention';
 import { LoraChips, useLoraPicks } from '../Loras';
@@ -144,7 +145,7 @@ export default function VideoPage() {
   return (
     <div className="rail-layout">
       <aside className="rail">
-        <Spill src={presetClip(preset.id)} video key={preset.id} />
+        <RoomLight src={presetClip(preset.id)} video key={preset.id} />
         <div className="tabs">
           <button type="button" className={mode === 'create' ? 'on' : ''} onClick={() => setParams({ mode: null })}>Create video</button>
           <button type="button" className={mode === 'loop' ? 'on' : ''} onClick={() => setParams({ mode: 'loop' })}>Seamless loop</button>
@@ -183,13 +184,13 @@ export default function VideoPage() {
             placeholder={mode === 'loop' ? 'What moves inside the loop. The first and last frame match exactly.' : 'Describe the shot: who, where, what happens. Type @ for your cast. The motion preset adds the camera.'}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canGo) void go(); }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span className="chip" style={{ background: 'transparent', padding: '4px 0' }}><Icon name="audio" size={14} /><span className="dim">Sound</span></span>
+            <span className="switch-label"><Icon name="audio" size={14} /><span className="dim">Sound</span></span>
             <Switch on={audio} onChange={setAudio} label="sound" />
           </div>
           {mode === 'loop' && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
               title="Each loop is measured at its wrap either way. On, a visible seam gets extra tries (a trim, the wrap regenerated, a new seed) as new takes. They usually lower the seam and seldom close it.">
-              <span className="chip" style={{ background: 'transparent', padding: '4px 0' }}><Icon name="loop" size={14} /><span className="dim">Auto-fix the seam</span></span>
+              <span className="switch-label"><Icon name="loop" size={14} /><span className="dim">Auto-fix the seam</span></span>
               <Switch on={autoFix} onChange={setAutoFix} label="auto-fix the seam" />
             </div>
           )}
@@ -220,7 +221,7 @@ export default function VideoPage() {
           )}
         </div>
 
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="rail-foot">
           {needsStart && !start && <div className="label" style={{ textTransform: 'none', letterSpacing: 0 }}>{mode === 'loop' ? 'Add one image to loop.' : `${model.label} needs a start frame.`}</div>}
           <button type="button" className="generate" disabled={!canGo} onClick={() => void go()}>
             <span>{busy ? 'Queuing...' : 'Generate'}</span>

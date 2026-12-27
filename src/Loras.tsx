@@ -5,7 +5,7 @@
  * lists LoRAs made for the model the app is running (server/loras.ts).
  */
 import { useEffect, useRef, useState } from 'react';
-import { Icon, useClickAway } from './ui';
+import { Icon, useClickAway, keepInside } from './ui';
 
 export type LoraFamily = 'ltx' | 'qwen' | 'flux2' | 'flux' | 'wan' | 'other';
 export interface UserLora { name: string; family: LoraFamily | null; trigger?: string }
@@ -71,7 +71,7 @@ export function LoraChips({ family, value, onChange, dir = 'up' }: {
           <span>{value.length ? `LoRA ${value.length}` : 'LoRA'}</span>
         </button>
         {open && (
-          <div className={`popover ${dir}`} style={{ left: 0, maxHeight: 340, overflowY: 'auto', minWidth: 260 }}>
+          <div ref={keepInside} className={`popover ${dir}`} style={{ left: 0, maxHeight: 340, overflowY: 'auto', minWidth: 260 }}>
             <div className="pop-title label">Your LoRAs</div>
             {free.map((l) => (
               <button key={l.name} type="button" className="pop-item" disabled={value.length >= MAX} onClick={() => add(l.name)}>

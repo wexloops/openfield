@@ -169,10 +169,12 @@ export default function ExtendPage() {
           {hasSound && <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Sound <Switch on={audio} onChange={setAudio} label="sound" /></span>}
         </div>
 
-        <button type="button" className="generate" style={{ marginTop: 'auto' }} disabled={!!busy || !ready} onClick={() => void go()}>
-          <span>{busy ?? (transition ? 'Make transition' : direction === 'forward' ? 'Extend' : 'Add lead-in')}</span>
-          <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · LTX-2.5'}</span>
-        </button>
+        <div className="rail-foot">
+          <button type="button" className="generate" disabled={!!busy || !ready} onClick={() => void go()}>
+            <span>{busy ?? (transition ? 'Make transition' : direction === 'forward' ? 'Extend' : 'Add lead-in')}</span>
+            <span className="cost">{size.w}x{size.h}{est ? ` · ${fmtSeconds(est * count)}` : ' · LTX-2.5'}</span>
+          </button>
+        </div>
       </aside>
 
       <section className="canvas">

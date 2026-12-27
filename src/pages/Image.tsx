@@ -5,7 +5,8 @@ import { usePageDrop } from '../drop';
 import { ASPECTS, IMAGE_MODELS, IMAGE_QUALITY, IMAGE_RES, sizeFor, type AspectId } from '../catalog';
 import { navigate, setParams, useRoute } from '../router';
 import { isImage, setHandoff, toast, useStore, inFeed } from '../store';
-import { ChipMenu, Clip, Icon, MediaCard, Spill, Stepper, fmtSeconds, presetClip, useEstimate } from '../ui';
+import { RoomLight } from '../room';
+import { ChipMenu, Clip, Icon, MediaCard, Stepper, fmtSeconds, presetClip, useEstimate } from '../ui';
 import Viewer, { animate, recreate, remove } from '../Viewer';
 import { MentionBox } from '../Mention';
 import { LoraChips, useLoraPicks } from '../Loras';
@@ -84,7 +85,7 @@ export default function ImagePage() {
       <div className="canvas-body page-scroll">
         {takes.length === 0 ? (
           <div className="hero-empty">
-            <div className="explore-glow" style={{ top: -60 }}><Spill src={presetClip('golden')} video /></div>
+            <RoomLight src={presetClip('golden')} video />
             <div className="fan">
               {['ink-bloom', 'golden', 'neon-rain', 'bloom'].map((id) => <div key={id}><Clip src={presetClip(id)} className="" /></div>)}
             </div>

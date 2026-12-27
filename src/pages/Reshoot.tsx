@@ -149,7 +149,7 @@ export default function ReshootPage() {
           <span className="chip" style={{ gap: 10 }}><Icon name="audio" size={14} />Keep sound <Switch on={audio} onChange={setAudio} label="sound" /></span>
         </div>
 
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="rail-foot">
           <button type="button" className="btn" disabled={!clip || !!busy} onClick={() => void runPreview()}><Icon name="orbit" size={14} />Preview the angle</button>
           <button type="button" className="generate" disabled={!clip || !!busy} onClick={() => void go()}>
             <span>{busy ?? 'Reshoot'}</span>
